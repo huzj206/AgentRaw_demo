@@ -1,3 +1,6 @@
 outputs*
 runs
 result*
+stageB/log*
+*pycache*
+*checkpoints*

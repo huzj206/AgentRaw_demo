@@ -1,0 +1,13 @@
+python train_xyz2rawrgb_full.py \
+  --arch unet_lite \
+  --xyz_dir_train /data/umihebi0/users/z-hu/AgentRAW/FiveK_Nikon/meta_xyz_train \
+  --rawrgb_dir_train /data/umihebi0/users/z-hu/AgentRAW/FiveK_Nikon/meta_rawrgb_train \
+  --epochs 3 \
+  --batch_size 1 \
+  --base_channels 48 \
+  --num_workers 8 \
+  --use_aux_meta \
+  --meta_json_path /data/umihebi0/users/z-hu/AgentRAW/FiveK_Nikon/Nikon_D700.json \
+  --num_light 3 \
+  --num_location 2 \
+  --val_ratio 0.15
