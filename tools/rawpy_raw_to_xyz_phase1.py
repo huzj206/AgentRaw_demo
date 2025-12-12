@@ -159,80 +159,52 @@ def main():
         description="Phase1 rawpy 版 RAW->XYZ 小测试脚本（原汁原味 XYZ 可视化，支持多进程）"
     )
 
-    parser.add_argument(
-        "--canon_raw_dir",
-        type=str,
-        default="/data/umihebi0/users/z-hu/AgentRAW/FiveK_Canon/raw_train",
-        help="FiveK_Canon RAW 目录 (raw_train/raw_test)"
-    )
-    parser.add_argument(
-        "--nikon_raw_dir",
-        type=str,
-        default="/data/umihebi0/users/z-hu/AgentRAW/FiveK_Nikon/raw_train",
-        help="FiveK_Nikon RAW 目录 (raw_train/raw_test)"
-    )
-    parser.add_argument(
-        "--samsung_raw_dir",
-        type=str,
-        default="/data/umihebi0/users/z-hu/AgentRAW/samsung/raw_train",
-        help="Samsung RAW 目录 (raw_train/raw_test)"
-    )
+    parser.add_argument("--canon_raw_dir", type=str, default="", help="Canon RAW 目录；留空则不处理")
+    parser.add_argument("--nikon_raw_dir", type=str, default="", help="Nikon RAW 目录；留空则不处理")
+    parser.add_argument("--samsung_raw_dir", type=str, default="", help="Samsung RAW 目录；留空则不处理")
 
-    parser.add_argument(
-        "--canon_base_out",
-        type=str,
-        default="/data/umihebi0/users/z-hu/AgentRAW/FiveK_Canon/xyz_train",
-        help="Canon 输出基目录（会在下面创建 preview 等文件夹）"
-    )
-    parser.add_argument(
-        "--nikon_base_out",
-        type=str,
-        default="/data/umihebi0/users/z-hu/AgentRAW/FiveK_Nikon/xyz_train",
-        help="Nikon 输出基目录（会在下面创建 preview 等文件夹）"
-    )
-    parser.add_argument(
-        "--samsung_base_out",
-        type=str,
-        default="/data/umihebi0/users/z-hu/AgentRAW/samsung/xyz_train",
-        help="Samsung 输出基目录（会在下面创建 preview 等文件夹）"
-    )
+    parser.add_argument("--canon_base_out", type=str, default="", help="Canon 输出目录")
+    parser.add_argument("--nikon_base_out", type=str, default="", help="Nikon 输出目录")
+    parser.add_argument("--samsung_base_out", type=str, default="", help="Samsung 输出目录")
 
-    parser.add_argument(
-        "--num_workers",
-        type=int,
-        default=8,
-        help="多进程 worker 数量（每个 worker 处理一张 RAW）"
-    )
+    parser.add_argument("--num_workers", type=int, default=8, help="多进程 worker 数量")
 
     args = parser.parse_args()
 
-    # 注意：在某些平台（特别是 Windows）需要放在 if __name__ == '__main__' 保护下
-    # 你当前环境是 Linux + HPC，multiprocessing 默认 fork，通常没问题。
-
-    if args.canon_raw_dir:
+    # -------- Canon --------
+    if args.canon_raw_dir and args.canon_base_out:
         process_dataset(
-            "FiveK_Canon",
+            name="FiveK_Canon",
             raw_dir=args.canon_raw_dir,
             base_out_dir=args.canon_base_out,
             num_workers=args.num_workers,
         )
 
-    if args.nikon_raw_dir:
+    # -------- Nikon --------
+    if args.nikon_raw_dir and args.nikon_base_out:
         process_dataset(
-            "FiveK_Nikon",
+            name="FiveK_Nikon",
             raw_dir=args.nikon_raw_dir,
             base_out_dir=args.nikon_base_out,
             num_workers=args.num_workers,
         )
 
-    # 如果还想处理 samsung，就解除注释：
-    # if args.samsung_raw_dir:
-    #     process_dataset(
-    #         "Samsung",
-    #         raw_dir=args.samsung_raw_dir,
-    #         base_out_dir=args.samsung_base_out,
-    #         num_workers=args.num_workers,
-    #     )
+    # -------- Samsung --------
+    if args.samsung_raw_dir and args.samsung_base_out:
+        process_dataset(
+            name="Samsung",
+            raw_dir=args.samsung_raw_dir,
+            base_out_dir=args.samsung_base_out,
+            num_workers=args.num_workers,
+        )
+
+    # 如果所有都没有启用
+    if not (
+        (args.canon_raw_dir and args.canon_base_out)
+        or (args.nikon_raw_dir and args.nikon_base_out)
+        or (args.samsung_raw_dir and args.samsung_base_out)
+    ):
+        print("\n[WARN] 没有任何 RAW 数据被处理，请检查命令行参数。\n")
 
 
 if __name__ == "__main__":

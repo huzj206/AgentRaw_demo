@@ -165,7 +165,22 @@ def make_triplet_one_pair(gt_xyz_path, pred_xyz_dir, out_dir, dataset_name=None)
 
     # 4) 生成 GT / Pred 的原汁原味 XYZ 预览
     gt_vis = xyz_to_png_raw(gt_clipped)
-    pred_vis = xyz_to_png_raw(pred_clipped)
+
+    # === 对 Pred 做自适应拉伸，仅用于可视化 ===
+    pred_for_vis = pred_clipped.copy()
+    pred_min = float(pred_for_vis.min())
+    pred_max = float(pred_for_vis.max())
+    print(f"  [debug] Pred clipped range: [{pred_min:.6f}, {pred_max:.6f}]")
+
+    if pred_max - pred_min > 1e-6:
+        # 先减掉最小值，再按自己的动态范围归一化到 [0,1]
+        pred_for_vis = (pred_for_vis - pred_min) / (pred_max - pred_min)
+    else:
+        # 动态范围太小，直接当成全零
+        pred_for_vis = np.zeros_like(pred_for_vis)
+
+    pred_vis = xyz_to_png_raw(pred_for_vis)
+
 
     # 5) 生成 diff heatmap
     diff_abs = np.abs(diff)             # (H,W,3)
